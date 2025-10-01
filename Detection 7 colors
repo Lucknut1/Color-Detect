@@ -1,0 +1,48 @@
+import io
+from PIL import Image
+import matplotlib.pyplot as plt
+
+# Define an output widget to display the results
+output_widget = Output()
+
+# Create a function that will be triggered when a file is uploaded or a color is selected.
+def handle_interaction(change):
+    with output_widget:
+        # Clear the previous output
+        output_widget.clear_output()
+
+        # Check if both an image has been uploaded and a color has been selected.
+        if uploader.value and color_selector.value:
+            # Read the uploaded image data.
+            uploaded_file = uploader.value[0]
+            image_bytes = uploaded_file['content']
+
+            # Convert the image data to a format suitable for the detect_color function (e.g., NumPy array).
+            # Use Pillow to open the image from bytes
+            pil_image = Image.open(io.BytesIO(image_bytes))
+            # Convert PIL image to NumPy array (OpenCV uses BGR format)
+            opencv_image = cv2.cvtColor(np.array(pil_image), cv2.COLOR_RGB2BGR)
+
+
+            # Call the detect_color function with the image and selected color.
+            masked_image = detect_color(opencv_image, color_selector.value)
+
+            # Display the resulting masked image in the output widget.
+            if masked_image is not None:
+                # Convert BGR to RGB for displaying with matplotlib
+                masked_image_rgb = cv2.cvtColor(masked_image, cv2.COLOR_BGR2RGB)
+                plt.imshow(masked_image_rgb)
+                plt.axis('off') # Hide axes
+                plt.show()
+            else:
+                print("Color detection failed.")
+
+# Link the uploader.observe and color_selector.observe methods to the created function
+uploader.observe(handle_interaction, names='value')
+color_selector.observe(handle_interaction, names='value')
+
+# Arrange the dashboard layout to include the output widget
+dashboard_layout_with_output = VBox([dashboard_layout, output_widget])
+
+# Display the updated layout
+display(dashboard_layout_with_output)
